@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>本科生AI辅助培训 | 交互式课件</title><style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{--deep:#1a62d0;--mid:#4ba3f0;--light:#b9dcf7;--pale:#e8f4fd;--sun:#f7d747;--warm:#ffb84a;--ink:#0a2647;--soft:#3d5a80;--paper:#fbfdff;--cyan:#00d4ff;--rd:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;overflow:hidden;height:100%}
+body{font-family:'Noto Sans SC',-apple-system,sans-serif;background:var(--ink);color:var(--paper);height:100vh;overflow:hidden;position:relative}
+
+.slides{position:relative;width:100%;height:100vh}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transform:translateX(60px);transition:all .5s cubic-bezier(.4,0,.2,1);pointer-events:none;padding:3rem}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:auto}
+.slide.exit-left{opacity:0;transform:translateX(-60px)}
+.slide.exit-right{opacity:0;transform:translateX(60px)}
+
+/* Slide backgrounds */
+.slide-cover{background:linear-gradient(135deg,var(--ink) 0%,#0d3b7a 40%,#1a62d0 70%,#0a2647 100%)}
+.slide-mod{background:linear-gradient(180deg,var(--ink) 0%,#0d2d5a 100%)}
+.slide-light{background:linear-gradient(180deg,var(--pale) 0%,#fff 50%,var(--pale) 100%);color:var(--ink)}
+.slide-dark{background:linear-gradient(180deg,#0a1a35 0%,var(--ink) 100%)}
+
+.slide-inner{max-width:1000px;width:100%;text-align:center}
+.slide-inner.left{text-align:left}
+
+/* Typography */
+h1{font-family:'Noto Serif SC',serif;font-size:clamp(2.5rem,5vw,4.5rem);font-weight:900;line-height:1.2}
+h2{font-family:'Noto Serif SC',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;margin-bottom:1.5rem}
+h3{font-size:1.2rem;font-weight:700;margin-bottom:.6rem;color:var(--mid)}
+.slide-light h3{color:var(--deep)}
+h4{font-size:1rem;font-weight:600;margin-bottom:.4rem}
+.gradient-text{background:linear-gradient(135deg,var(--mid),var(--cyan),var(--sun));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.85rem;letter-spacing:-.02em}
+.tag{display:inline-block;padding:.2rem .7rem;border-radius:20px;font-size:.8rem;font-weight:600;margin:.2rem}
+.tag-blue{background:rgba(75,163,240,.15);color:var(--mid);border:1px solid rgba(75,163,240,.3)}
+.tag-yellow{background:rgba(247,215,71,.15);color:var(--sun);border:1px solid rgba(247,215,71,.3)}
+.tag-green{background:rgba(52,211,153,.15);color:#34d399;border:1px solid rgba(52,211,153,.3)}
+.tag-red{background:rgba(248,113,113,.15);color:#f87171;border:1px solid rgba(248,113,113,.3)}
+
+/* Cards */
+.cards{display:grid;gap:1rem;margin:1.5rem 0}
+.cards-2{grid-template-columns:1fr 1fr}
+.cards-3{grid-template-columns:repeat(3,1fr)}
+.cards-5{grid-template-columns:repeat(5,1fr)}
+.card{background:rgba(255,255,255,.06);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:var(--rd);padding:1.5rem;text-align:center;transition:all .3s}
+.card:hover{transform:translateY(-4px);border-color:var(--mid);box-shadow:0 8px 32px rgba(26,98,208,.2)}
+.card .icon{font-size:2.5rem;margin-bottom:.8rem}
+.card .title{font-weight:700;font-size:1rem;margin-bottom:.4rem}
+.card .desc{font-size:.82rem;color:var(--light);line-height:1.5}
+.slide-light .card{background:#fff;border:1px solid rgba(26,98,208,.1)}
+.slide-light .card:hover{box-shadow:0 8px 32px rgba(26,98,208,.1)}
+.slide-light .card .desc{color:var(--soft)}
+
+/* Table */
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.85rem;text-align:left}
+th{background:rgba(26,98,208,.2);color:var(--mid);font-weight:600;padding:.7rem .9rem;border-bottom:2px solid var(--deep)}
+td{padding:.6rem .9rem;border-bottom:1px solid rgba(255,255,255,.08)}
+tr:hover{background:rgba(26,98,208,.08)}
+.slide-light th{background:rgba(26,98,208,.08);color:var(--deep)}
+.slide-light td{border-bottom:1px solid rgba(10,38,71,.08)}
+.slide-light tr:hover{background:rgba(26,98,208,.04)}
+
+/* Callout */
+.callout{padding:1rem 1.5rem;border-radius:var(--rd);margin:1rem 0;text-align:left;font-size:.9rem}
+.callout-blue{background:rgba(26,98,208,.1);border-left:4px solid var(--mid)}
+.callout-green{background:rgba(52,211,153,.1);border-left:4px solid #34d399}
+.callout-red{background:rgba(248,113,113,.1);border-left:4px solid #f87171}
+.callout-yellow{background:rgba(247,215,71,.1);border-left:4px solid var(--sun)}
+.slide-light .callout-blue{background:rgba(26,98,208,.06)}
+.slide-light .callout-green{background:rgba(52,211,153,.06)}
+.slide-light .callout-red{background:rgba(248,113,113,.06)}
+.slide-light .callout-yellow{background:rgba(247,215,71,.06)}
+
+/* Exercise */
+.exercise{background:linear-gradient(135deg,rgba(26,98,208,.08),rgba(0,212,255,.08));border:2px dashed var(--mid);border-radius:var(--rd);padding:1.2rem 1.5rem;margin:1rem 0;text-align:left}
+.exercise .ex-label{font-weight:700;color:var(--sun);font-size:.9rem}
+.exercise .ex-desc{color:var(--light);margin-top:.3rem;font-size:.85rem;line-height:1.6}
+.slide-light .exercise{background:rgba(26,98,208,.04);border-color:var(--deep)}
+.slide-light .exercise .ex-desc{color:var(--soft)}
+
+/* Comparison */
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;text-align:left}
+.comp-bad,.comp-good{border-radius:var(--rd);padding:1.2rem}
+.comp-bad{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3)}
+.comp-good{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3)}
+.comp-bad h4{color:#f87171}.comp-good h4{color:#34d399}
+.slide-light .comp-bad{background:rgba(248,113,113,.05)}
+.slide-light .comp-good{background:rgba(52,211,153,.05)}
+
+/* Dots navigation */
+.dots{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;gap:.5rem;z-index:100}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:all .3s}
+.dot.active{background:var(--mid);width:28px;border-radius:5px}
+.dot:hover{background:var(--light)}
+.slide-light .dot{background:rgba(10,38,71,.2)}
+.slide-light .dot.active{background:var(--deep)}
+
+/* Arrows */
+.arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:100;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.2rem;color:var(--light);transition:all .3s}
+.arrow:hover{background:rgba(26,98,208,.3);border-color:var(--mid);color:#fff}
+.arrow-left{left:2rem}.arrow-right{right:2rem}
+.slide-light .arrow{background:rgba(10,38,71,.06);color:var(--soft)}
+
+/* Progress bar */
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--mid),var(--cyan));z-index:101;transition:width .3s;border-radius:0 2px 2px 0}
+
+/* Header info */
+.slide-info{position:fixed;top:1.2rem;right:2rem;z-index:100;font-size:.8rem;color:var(--light);font-family:'JetBrains Mono',monospace;opacity:.6}
+.slide-light .slide-info{color:var(--soft)}
+
+/* Module number */
+.mod-badge{display:inline-block;background:linear-gradient(135deg,var(--deep),var(--mid));color:#fff;padding:.3rem 1rem;border-radius:20px;font-size:.85rem;font-weight:600;margin-bottom:1rem}
+.mod-title{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:.5rem}
+
+/* List */
+.list{text-align:left;line-height:1.8}
+.list ul,.list ol{margin:.5rem 0 .5rem 1.5rem}
+.list li{margin-bottom:.3rem}
+
+/* Feature grid */
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;text-align:left}
+.feature-item{display:flex;gap:.8rem;align-items:flex-start;padding:.8rem;border-radius:var(--rd);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.feature-item .f-icon{font-size:1.5rem;min-width:36px;text-align:center}
+.slide-light .feature-item{background:rgba(10,38,71,.03);border:1px solid rgba(10,38,71,.06)}
+
+/* Responsive */
+@media(max-width:768px){
+  .cards-2,.cards-3,.cards-5{grid-template-columns:1fr}
+  .comp{grid-template-columns:1fr}
+  .feature-grid{grid-template-columns:1fr}
+  .arrow{width:36px;height:36px;font-size:1rem}.arrow-left{left:.5rem}.arrow-right{right:.5rem}
+  .slide{padding:2rem 1rem}
+  h1{font-size:2rem}.mod-title{font-size:1.3rem}
+}
+</style></head><body><div class="progress" id="progressBar" style="width:0%"></div><div class="slide-info" id="slideInfo">1 / 18</div><div class="arrow arrow-left" id="prevSlide" onclick="goSlide(-1)">&#10094;</div><div class="arrow arrow-right" id="nextSlide" onclick="goSlide(1)">&#10095;</div><div class="slides" id="slidesContainer"><div class="slide slide-cover active" data-index="0">
+<div class="slide-inner">
+<p class="mono tag tag-blue" style="margin-bottom:1.5rem">本科生AI辅助培训 · 15课时</p>
+<h1 class="gradient-text">本科生AI辅助培训</h1>
+<p style="font-size:1.4rem;color:var(--light);margin:1rem 0 2rem;font-weight:300">AI是认知外挂，不是大脑替代</p>
+<div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+<span class="tag tag-blue">🎯 9大模块</span><span class="tag tag-yellow">📚 15课时</span><span class="tag tag-green">🛠️ 理论+实操</span><span class="tag tag-blue">🇨🇳 面向本科大学生</span>
+</div>
+<p style="margin-top:2.5rem;color:var(--light);font-size:.9rem;opacity:.7">授课教师：李小双博士 · 北京航空航天大学</p>
+<p style="color:var(--light);font-size:.8rem;opacity:.5;margin-top:.3rem">按 → 或点击箭头 开始上课</p>
+</div></div><div class="slide slide-mod" data-index="1">
+<div class="slide-inner"><span class="mod-badge">📋 课程总览</span>
+<h2 class="gradient-text">9大模块 · 15课时</h2>
+<p style="color:var(--light);margin-bottom:1.5rem">从能力边界到实战演练，全方位掌握AI辅助学习</p>
+<div class="cards cards-3">
+<div class="card"><div class="icon">🤔</div><div class="title">模块一</div><div class="desc">AI能力边界认识<br>1课时</div></div>
+<div class="card"><div class="icon">🛠️</div><div class="title">模块二</div><div class="desc">AI工具全景图<br>2课时</div></div>
+<div class="card"><div class="icon">📚</div><div class="title">模块三</div><div class="desc">AI辅助知识梳理<br>2课时</div></div>
+<div class="card"><div class="icon">✍️</div><div class="title">模块四</div><div class="desc">AI辅助写作表达<br>2课时</div></div>
+<div class="card"><div class="icon">💻</div><div class="title">模块五</div><div class="desc">AI编程与数据分析<br>2课时</div></div>
+<div class="card"><div class="icon">🔬</div><div class="title">模块六</div><div class="desc">AI学术研究与论文<br>2课时</div></div>
+<div class="card"><div class="icon">🧠</div><div class="title">模块七</div><div class="desc">AI思维与批判思维<br>1课时</div></div>
+<div class="card"><div class="icon">🤖</div><div class="title">模块八</div><div class="desc">智能体与自动化<br>1课时</div></div>
+<div class="card"><div class="icon">🚀</div><div class="title">模块九</div><div class="desc">课程实战演练<br>2课时</div></div>
+</div>
+<div class="callout callout-blue"><strong>💡</strong> 建议授课节奏：每次2课时连排，共8次课完成。每个模块结束有实操练习，边学边练。</div>
+</div></div><div class="slide slide-mod" data-index="2">
+<div class="slide-inner"><span class="mod-badge">🤔 模块一</span>
+<h2>AI能力边界认识 <span style="font-size:1rem;color:var(--light);font-weight:400">1课时</span></h2>
+<h3 style="color:var(--sun);margin-bottom:1.5rem">搞清AI能做什么、坑在哪里</h3>
+<div class="feature-grid">
+<div class="feature-item"><div class="f-icon">🎯</div><div><strong>为什么学？</strong><br><span style="font-size:.85rem;color:var(--light)">效率10倍提升 · 打破信息壁垒 · 未来职场必备</span></div></div>
+<div class="feature-item"><div class="f-icon">💡</div><div><strong>怎么学好？</strong><br><span style="font-size:.85rem;color:var(--light)">把AI当导师非枪手 · 学会提问 · 交叉验证</span></div></div>
+<div class="feature-item"><div class="f-icon">✅</div><div><strong>AI擅长的</strong><br><span style="font-size:.85rem;color:var(--light)">检索整合 · 归纳总结 · 格式排版 · 语法检查</span></div></div>
+<div class="feature-item"><div class="f-icon">❌</div><div><strong>AI不擅长的</strong><br><span style="font-size:.85rem;color:var(--light)">原创洞见 · 批判思维 · 实时信息 · 价值判断</span></div></div>
+</div>
+<div class="callout callout-red"><strong>⚠️ 特别注意</strong> AI会"幻觉"——一本正经地编造假信息。关键内容必须交叉验证！</div>
+</div></div><div class="slide slide-mod" data-index="3">
+<div class="slide-inner left"><span class="mod-badge">🤔 模块一 · 提示词工程</span>
+<h2>OpenAI官方7大模块</h2>
+<p style="color:var(--light);margin-bottom:1rem">新手还在写步骤，高手已经学会当甲方了</p>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>英文</th><th>写作要点</th></tr></thead><tbody><tr><td><strong>角色</strong></td><td>Role</td><td>你是谁，为谁服务</td></tr><tr><td><strong>人格</strong></td><td>Personality</td><td>严谨教授？活泼助教？</td></tr><tr><td><strong>目标</strong></td><td>Goal</td><td>结果导向描述，而非过程</td></tr><tr><td><strong>成功标准</strong></td><td>Success criteria</td><td>可量化的验收标准</td></tr><tr><td><strong>约束条件</strong></td><td>Constraints</td><td>红线清单，不能碰的边界</td></tr><tr><td><strong>输出格式</strong></td><td>Output</td><td>结构、长度、语气</td></tr><tr><td><strong>停止规则</strong></td><td>Stop rules</td><td>何时重试、降级或停止</td></tr></tbody></table></div>
+<p style="color:var(--sun);font-size:.9rem;margin-top:.5rem">💡 快速记忆口诀：「我是谁，要干啥，怎么算做好，什么不能碰」</p>
+</div></div><div class="slide slide-mod" data-index="4">
+<div class="slide-inner"><span class="mod-badge">🤔 模块一 · 写法对比</span>
+<h2>新手 vs 高手</h2>
+<div class="comp">
+<div class="comp-bad"><h4>❌ 新手（不推荐）</h4>
+<pre style="font-size:.78rem;margin-top:.5rem;color:var(--light);line-height:1.6">帮我写一篇关于AI对大学生影响的论文。
+第一步：先介绍AI的发展历史
+第二步：列举AI对学习的正面影响
+第三步：列举负面影响
+第四步：总结建议   要求：3000字</pre>
+<p style="font-size:.75rem;color:#f87171;margin-top:.6rem">问题：AI被动执行，缺乏质量把控</p></div>
+<div class="comp-good"><h4>✅ 高手（推荐）</h4>
+<pre style="font-size:.72rem;margin-top:.5rem;color:var(--light);line-height:1.6">#角色 高等教育研究专家
+#人格 严谨客观、善于归纳
+#目标 文献综述：AI对大学生学习行为影响
+#成功标准 覆盖2023-2026文献|区分正负面影响|
+指出争议和空白|3条教学建议
+#约束 引用真实|区分验证/推测|不替代思考
+#输出 摘要→背景→正面→负面→争议→建议→参考
+#停止 缺证据时标注"需补充",不编造</pre>
+<p style="font-size:.75rem;color:#34d399;margin-top:.6rem">优势：AI理解"为什么做"，自主规划最优路径</p></div>
+</div>
+</div></div><div class="slide slide-mod" data-index="5">
+<div class="slide-inner left"><span class="mod-badge">🤔 模块一 · 实战技巧</span>
+<h2>用AI打破知识边界</h2>
+<div class="callout callout-yellow"><strong>💡 </strong> AI时代记忆不再是门槛，<strong>提问能力才是</strong>。花一个学期和花2天的区别，不在于看了多少知识，而在于能不能问出好问题。</div>
+<h3 style="margin-top:1rem">NotebookLM 使用三问</h3>
+<div class="list"><ol style="font-size:.9rem">
+<li style="margin-bottom:.8rem"><strong>"这个领域所有专家都认同的五个核心思维模式是什么？"</strong></li>
+<li style="margin-bottom:.8rem"><strong>"专家们吵得最凶的三个方面是什么？最硬核的论据又是什么？"</strong></li>
+<li>让AI出10道题，对着原始资料死磕——<strong>答错就追问自己哪里错了、漏掉了什么</strong></li>
+</ol></div>
+<div class="exercise"><span class="ex-label">🎯 NotebookLM 三问法</span><div class="ex-desc">上传一份课程资料到NotebookLM，依次问三个问题，看看AI给你带来什么启发。</div></div>
+</div></div><div class="slide slide-mod" data-index="6">
+<div class="slide-inner"><span class="mod-badge">🛠️ 模块二</span>
+<h2>AI工具全景图 <span style="font-size:1rem;color:var(--light);font-weight:400">2课时</span></h2>
+<h3 style="color:var(--sun);margin-bottom:1.5rem">没有万能工具，只有合适工具</h3>
+<div class="cards cards-5">
+<div class="card"><div class="icon">💬</div><div class="title">对话类</div><div class="desc">豆包·DeepSeek<br>Claude·ChatGPT</div></div>
+<div class="card"><div class="icon">🔍</div><div class="title">搜索类</div><div class="desc">Perplexity·秘塔<br>Kimi·DeepSeek</div></div>
+<div class="card"><div class="icon">🎨</div><div class="title">设计类</div><div class="desc">Canva·Gamma<br>DESIGN.md Skill</div></div>
+<div class="card"><div class="icon">⌨️</div><div class="title">编程类</div><div class="desc">Trae·Cursor<br>GitHub Copilot</div></div>
+<div class="card"><div class="icon">📖</div><div class="title">学术类</div><div class="desc">NotebookLM·Zotero<br>Elicit</div></div>
+</div>
+<div class="callout callout-blue"><strong>🚀 AI自主探索机制</strong> 每类工具推荐精选2-3个深度讲解 + AI自主发现至少2个新工具——日新月异，保持探索！</div>
+</div></div><div class="slide slide-mod" data-index="7">
+<div class="slide-inner"><span class="mod-badge">🛠️ 模块二 · 对话工具</span>
+<h2>AI对话与深度思考</h2>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>定位</th><th>免费政策</th><th>官网</th></tr></thead><tbody><tr><td><strong>Claude</strong></td><td>精细写作、复杂推理</td><td>免费档每日限额</td><td>claude.ai</td></tr><tr><td><strong>ChatGPT</strong></td><td>通用对话、概念解释</td><td>免费档每日限额</td><td>chatgpt.com</td></tr><tr><td><strong>DeepSeek 🆓</strong></td><td>国产、代码超强</td><td><span class="tag tag-green">完全免费</span></td><td>chat.deepseek.com</td></tr><tr><td><strong>豆包 🆓</strong></td><td>字节出品、中文好</td><td><span class="tag tag-green">完全免费</span></td><td>doubao.com</td></tr></tbody></table></div>
+<div class="callout callout-blue"><strong></strong> 🚀 <strong>AI自主发现：</strong>Gemini(Google)、文心一言(百度)、通义千问(阿里)、Kimi——工具生态日新月异！</div>
+<p style="color:var(--sun);margin-top:.5rem;font-weight:600">「中文日常用豆包/DeepSeek，学术写作用Claude，通用场景ChatGPT」</p>
+</div></div><div class="slide slide-mod" data-index="8">
+<div class="slide-inner"><span class="mod-badge">🛠️ 模块二 · 搜索工具</span>
+<h2>AI搜索与信息检索</h2>
+<p style="color:var(--light);margin-bottom:.5rem">为什么放弃百度/Google？——AI搜索直接给整合答案+来源，效率提升10倍</p>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>特点</th><th>什么时候用</th></tr></thead><tbody><tr><td><strong>Perplexity</strong></td><td>每句附来源</td><td>写论文前找资料、查事实</td></tr><tr><td><strong>秘塔AI搜索</strong></td><td>中文好，深度研究</td><td>中文资料搜索、学术问题</td></tr><tr><td><strong>Kimi搜索</strong></td><td>200万字超长上下文</td><td>处理超长文档</td></tr><tr><td><strong>DeepSeek搜索</strong></td><td>推理过程透明</td><td>需要看思考过程的学术问题</td></tr></tbody></table></div>
+<div class="exercise"><span class="ex-label">🎯 对比AI搜索与传统搜索</span><div class="ex-desc">用Perplexity/秘塔搜索一个学术问题，同时用百度/Google搜索同样的——对比结果格式、信息密度、来源可追溯性。</div></div>
+</div></div><div class="slide slide-mod" data-index="9">
+<div class="slide-inner left"><span class="mod-badge">🛠️ 模块二 · 设计工具</span>
+<h2>AI辅助设计与前端</h2>
+<p style="color:var(--light);margin-bottom:1rem">做网页/PPT/海报都需要设计审美，但大多数人设计是短板。</p>
+<h3>解决方案：DESIGN.md + 设计Skill 双重约束</h3>
+<div class="comp">
+<div class="comp-bad"><h4>❌ 无规范</h4><p style="font-size:.82rem;color:var(--light)">界面同质化（AI感）、视觉风格不统一、交互流程断裂</p></div>
+<div class="comp-good"><h4>✅ 有规范</h4><p style="font-size:.82rem;color:var(--light)">视觉语言统一、配色耐看、摆脱廉价"AI感"</p></div>
+</div>
+<div class="list" style="font-size:.85rem"><ul>
+<li><strong>方法一：</strong>安装frontend-design Skill — AI自动遵循设计规范</li>
+<li><strong>方法二：</strong>DESIGN.md — 包含色彩/字体/间距/组件规范的设计锚点文件</li>
+<li><strong>无设计基础？</strong>直接下载现成DESIGN.md模板即可</li>
+</ul></div>
+<div class="callout callout-blue"><strong></strong> 🚀 <strong>AI自主发现：</strong>Gamma(AI PPT)、Beautiful.ai、创客贴AI、稿定AI设计——新工具层出不穷</div>
+</div></div><div class="slide slide-mod" data-index="10">
+<div class="slide-inner left"><span class="mod-badge">📚 模块三</span>
+<h2>AI辅助知识梳理 <span style="font-size:1rem;color:var(--light);font-weight:400">2课时</span></h2>
+<h3 style="color:var(--sun)">预习→笔记→复习，全流程AI提速</h3>
+<div class="feature-grid">
+<div class="feature-item"><div class="f-icon">📖</div><div><strong>课前预习</strong><br><span style="font-size:.82rem;color:var(--light)">资料上传NotebookLM→生成预习提纲→带着问题听课，效率提升3倍</span></div></div>
+<div class="feature-item"><div class="f-icon">📝</div><div><strong>课堂笔记</strong><br><span style="font-size:.82rem;color:var(--light)">Otter.ai录音转录+Notion AI整理→AI生成知识图谱</span></div></div>
+<div class="feature-item"><div class="f-icon">❌</div><div><strong>错题分析</strong><br><span style="font-size:.82rem;color:var(--light)">AI诊断错误类型→推荐同类练习→Anki间隔复习<br>关键：追问"解题思路"和"知识盲区"</span></div></div>
+<div class="feature-item"><div class="f-icon">🔄</div><div><strong>跨学科整合</strong><br><span style="font-size:.82rem;color:var(--light)">NotebookLM跨学科笔记本→AI提问"XX和YY有什么联系/冲突？"</span></div></div>
+</div>
+<div class="exercise"><span class="ex-label">🎯 上传教材生成模拟试卷</span><div class="ex-desc">选一门课，将教材PDF上传NotebookLM，让AI生成10道模拟题并自测。</div></div>
+</div></div><div class="slide slide-mod" data-index="11">
+<div class="slide-inner left"><span class="mod-badge">✍️ 模块四</span>
+<h2>AI辅助写作表达 <span style="font-size:1rem;color:var(--light);font-weight:400">2课时</span></h2>
+<h3 style="color:var(--sun)">从作业到论文，AI辅助不翻车</h3>
+<div class="cards cards-3" style="margin-bottom:.5rem">
+<div class="card"><div class="icon">📝</div><div class="title">论文写作</div><div class="desc" style="font-size:.78rem">选题→综述→润色→排版<br>Perplexity+Claude+Zotero</div></div>
+<div class="card"><div class="icon">📧</div><div class="title">日常写作</div><div class="desc" style="font-size:.78rem">邮件·报告·简历·求职信<br>AI初稿→人工个性化修改</div></div>
+<div class="card"><div class="icon">💡</div><div class="title">创意写作</div><div class="desc" style="font-size:.78rem">头脑风暴·故事·演讲稿<br>六顶思考帽发散思维</div></div>
+</div>
+<h3 style="margin-top:.5rem">学术诚信红线</h3>
+<div class="comp">
+<div class="comp-bad"><h4>⛔ 绝对不能做</h4><ul style="font-size:.78rem;color:var(--light);margin-top:.3rem"><li>用AI直接生成论文正文</li><li>用AI编造参考文献（Claude/ChatGPT都会"幻觉"引用）</li><li>AI内容不标注直接使用</li></ul></div>
+<div class="comp-good"><h4>✅ 安全使用</h4><ul style="font-size:.78rem;color:var(--light);margin-top:.3rem"><li>AI辅助构思、润色、格式整理</li><li>大纲/框架后大量人工改写</li><li>所有引用必须人工核实来源</li></ul></div>
+</div>
+</div></div><div class="slide slide-mod" data-index="12">
+<div class="slide-inner left"><span class="mod-badge">💻 模块五</span>
+<h2>AI编程与数据分析 <span style="font-size:1rem;color:var(--light);font-weight:400">2课时</span></h2>
+<h3 style="color:var(--sun)">零基础也能用AI写代码、跑数据</h3>
+<h3>零基础上手路径</h3>
+<div style="display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap;justify-content:center">
+<span class="tag tag-blue">1️⃣ 自然语言描述需求</span><span style="color:var(--light)">→</span>
+<span class="tag tag-yellow">2️⃣ AI生成代码</span><span style="color:var(--light)">→</span>
+<span class="tag tag-green">3️⃣ 运行调试</span><span style="color:var(--light)">→</span>
+<span class="tag tag-blue">4️⃣ 逐步理解</span>
+</div>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>工具</th><th>一句操作</th></tr></thead><tbody><tr><td>数据分析</td><td>Trae+Python+Pandas</td><td>描述需求→AI生成→运行</td></tr><tr><td>可视化</td><td>Matplotlib/Seaborn</td><td>上传数据→AI推荐图表</td></tr><tr><td>批量处理</td><td>Python脚本</td><td>描述规则→AI一键生成</td></tr><tr><td>数学计算</td><td>Wolfram Alpha</td><td>直接输入公式</td></tr></tbody></table></div>
+<h3>3个实战案例</h3>
+<div class="list" style="font-size:.84rem"><ul>
+<li><strong>批量重命名100个文件：</strong>对AI说需求→5分钟搞定</li>
+<li><strong>Excel数据清洗：</strong>空值+重复行+统计→pandas自动处理</li>
+<li><strong>课程论文数据分析：</strong>上传CSV→描述统计+画图+t检验→完整代码</li>
+</ul></div>
+<div class="callout callout-yellow"><strong>🔥 核心理念</strong> 编程不是目的，解决问题才是。让AI写80%的代码，你负责20%的关键逻辑。</div>
+</div></div><div class="slide slide-mod" data-index="13">
+<div class="slide-inner left"><span class="mod-badge">🔬 模块六</span>
+<h2>AI学术研究与论文 <span style="font-size:1rem;color:var(--light);font-weight:400">2课时</span></h2>
+<h3 style="color:var(--sun)">文献→写作→投稿，全链路AI辅助</h3>
+<table style="font-size:.82rem"><thead><tr><th>阶段</th><th>AI辅助</th><th>工具</th><th>⚠️红线</th></tr></thead><tbody>
+<tr><td>1.选题开题</td><td>生成大纲、评估创新性</td><td>Perplexity+Claude</td><td>—</td></tr>
+<tr><td>2.文献综述</td><td>整理研究脉络、生成框架</td><td>NotebookLM+Zotero</td><td><span class="tag tag-red">综述必须自己写</span></td></tr>
+<tr><td>3.实验/数据</td><td>实验设计建议、分析代码</td><td>Trae+Python/R</td><td>—</td></tr>
+<tr><td>4.论文撰写</td><td>大纲生成、润色、语法检查</td><td>Claude+Grammarly</td><td><span class="tag tag-red">不能代写正文</span></td></tr>
+<tr><td>5.修改投稿</td><td>审稿意见回复、Cover Letter</td><td>Claude</td><td>—</td></tr>
+</tbody></table>
+<div class="callout callout-blue"><strong></strong> 📍 <strong>文献管理神器：</strong>Zotero（免费开源）+ Connector浏览器插件，一键保存论文，AI插件自动生成摘要</div>
+<div class="exercise"><span class="ex-label">🎯 用Perplexity搜前沿论文</span><div class="ex-desc">搜索你专业领域"近三年高被引论文"，记录3篇最相关的标题和研究方向。</div></div>
+</div></div><div class="slide slide-mod" data-index="14">
+<div class="slide-inner left"><span class="mod-badge">🧠 模块七</span>
+<h2>AI思维与批判性思维 <span style="font-size:1rem;color:var(--light);font-weight:400">1课时</span></h2>
+<h3 style="color:var(--sun)">比工具更重要的底层能力</h3>
+<div class="cards cards-3">
+<div class="card"><div class="icon">🔍</div><div class="title">第一性原理</div><div class="desc" style="font-size:.78rem">"抛开现有方案<br>本质是什么？"</div></div>
+<div class="card"><div class="icon">🎩</div><div class="title">六顶思考帽</div><div class="desc" style="font-size:.78rem">让AI用6种角色<br>多角度分析问题</div></div>
+<div class="card"><div class="icon">📐</div><div class="title">MECE原则</div><div class="desc" style="font-size:.78rem">让AI检查分类<br>穷尽可能不遗漏</div></div>
+<div class="card"><div class="icon">📖</div><div class="title">费曼学习法</div><div class="desc" style="font-size:.78rem">让AI当学生<br>你当教授检验理解</div></div>
+<div class="card"><div class="icon">❓</div><div class="title">5W1H</div><div class="desc" style="font-size:.78rem">AI补充<br>你没想到的角度</div></div>
+<div class="card"><div class="icon">📊</div><div class="title">SWOT分析</div><div class="desc" style="font-size:.78rem">AI辅助<br>列出各维度要素</div></div>
+</div>
+<div class="callout callout-red"><strong>⚠️ 2026研究警示</strong> 研究表明：单纯高频使用AI与批判性思维呈U型关系（先下降后上升）。关键变量是<strong>使用方式+教育引导</strong>——AI本身不会毁掉思维，错误的使用方式才会。</div>
+<div class="exercise"><span class="ex-label">🎯 魔鬼代言人训练</span><div class="ex-desc">选一个你深信的观点，让AI扮演"魔鬼代言人"——用最犀利的逻辑反驳你。然后你逐一反击。</div></div>
+</div></div><div class="slide slide-mod" data-index="15">
+<div class="slide-inner left"><span class="mod-badge">🤖 模块八</span>
+<h2>智能体与自动化 <span style="font-size:1rem;color:var(--light);font-weight:400">1课时</span></h2>
+<h3 style="color:var(--sun)">Agent时代已来，你得会用</h3>
+<div class="comp">
+<div class="comp-bad"><h4>Copilot时代（2025）</h4><p style="color:var(--light);font-size:.85rem">AI是"副驾驶"<br>你下指令，AI执行</p></div>
+<div class="comp-good"><h4>Agent时代（2026）</h4><p style="color:var(--light);font-size:.85rem">AI是"智能体"<br>你给目标，AI自主规划执行</p></div>
+</div>
+<table style="margin-top:1rem">
+<tr><th>工具</th><th>难度</th><th>场景</th><th>官网</th></tr>
+<tr><td><strong>扣子(Coze)</strong></td><td>⭐零基础</td><td>搭建个人学习助手</td><td>coze.cn</td></tr>
+<tr><td><strong>Dify</strong></td><td>⭐⭐进阶</td><td>构建复杂AI应用</td><td>dify.ai</td></tr>
+<tr><td><strong>Manus</strong></td><td>⭐零基础</td><td>自主完成复杂任务</td><td>manus.im</td></tr>
+</table>
+<h3 style="margin-top:1rem">MCP协议：AI连接万物的标准</h3>
+<p style="font-size:.85rem;color:var(--light)">Anthropic开源 → 让AI统一连接外部工具和数据源（日历、邮件、笔记、数据库...）。2025年底捐给Linux基金会，成为行业开放标准。</p>
+<div class="callout callout-blue"><strong></strong> 🚀 <strong>AI自主发现：</strong>2026年Agent生态爆发——AutoGPT、MetaGPT、AgentGPT等值得关注</div>
+</div></div><div class="slide slide-mod" data-index="16">
+<div class="slide-inner left"><span class="mod-badge">🚀 模块九</span>
+<h2>课程实战演练 <span style="font-size:1rem;color:var(--light);font-weight:400">2课时</span></h2>
+<h3 style="color:var(--sun)">4个完整实战，学以致用</h3>
+<div class="cards cards-2">
+<div class="card"><div class="icon">📝</div><div class="title">实战1：完成课程作业</div><div class="desc" style="font-size:.78rem">读3000字读书报告全流程<br>Perplexity→NotebookLM→Claude→Grammarly→Gamma→Anki</div></div>
+<div class="card"><div class="icon">🎓</div><div class="title">实战2：准备考研/保研</div><div class="desc" style="font-size:.78rem">分析历年真题→建立知识库<br>→AI学习计划→模拟面试</div></div>
+<div class="card"><div class="icon">💼</div><div class="title">实战3：打造亮眼简历</div><div class="desc" style="font-size:.78rem">AI分析JD→STAR法则整理→<br>优化措辞→Canva/Gamma制作</div></div>
+<div class="card"><div class="icon">🚀</div><div class="title">实战4：启动小项目</div><div class="desc" style="font-size:.78rem">想法→AI技术方案→Trae<br>逐步开发→测试→展示</div></div>
+</div>
+<div class="exercise"><span class="ex-label">🎯 选定一个实战项目</span><div class="ex-desc">从4个实战中选一个最适合你的，计划用一周时间完成。第一步：先用AI生成详细执行计划。</div></div>
+</div></div><div class="slide slide-cover" data-index="17">
+<div class="slide-inner">
+<h1 class="gradient-text">课程结束</h1>
+<p style="font-size:1.3rem;color:var(--light);margin:1rem 0 2rem">AI是认知外挂，不是大脑替代</p>
+<div style="margin-bottom:2rem">
+<p style="color:var(--light);font-size:.9rem">课后行动建议：</p>
+<p style="color:var(--sun);font-size:.85rem;margin-top:.5rem">1️⃣ 选一门课，用本课程方法完成一次AI辅助学习全流程<br>
+2️⃣ 关注3-5个AI资讯源，保持工具敏感度<br>
+3️⃣ 用"三问法"定期刷新自己的知识体系<br>
+4️⃣ 培养提示词工程能力——2026年最重要的AI技能</p>
+</div>
+<div>
+<span class="tag tag-blue">吴恩达《AI Prompting》</span>
+<span class="tag tag-yellow">OpenAI提示词指南</span>
+<span class="tag tag-green">MCP中文站</span>
+</div>
+<p style="margin-top:2rem;color:var(--light);font-size:.85rem;opacity:.7">课程设计：李小双博士 · 北京航空航天大学 · 2026年5月</p>
+</div></div></div><div class="dots"><div class="dot active" data-dot="0" onclick="goTo(0)"></div><div class="dot" data-dot="1" onclick="goTo(1)"></div><div class="dot" data-dot="2" onclick="goTo(2)"></div><div class="dot" data-dot="3" onclick="goTo(3)"></div><div class="dot" data-dot="4" onclick="goTo(4)"></div><div class="dot" data-dot="5" onclick="goTo(5)"></div><div class="dot" data-dot="6" onclick="goTo(6)"></div><div class="dot" data-dot="7" onclick="goTo(7)"></div><div class="dot" data-dot="8" onclick="goTo(8)"></div><div class="dot" data-dot="9" onclick="goTo(9)"></div><div class="dot" data-dot="10" onclick="goTo(10)"></div><div class="dot" data-dot="11" onclick="goTo(11)"></div><div class="dot" data-dot="12" onclick="goTo(12)"></div><div class="dot" data-dot="13" onclick="goTo(13)"></div><div class="dot" data-dot="14" onclick="goTo(14)"></div><div class="dot" data-dot="15" onclick="goTo(15)"></div><div class="dot" data-dot="16" onclick="goTo(16)"></div><div class="dot" data-dot="17" onclick="goTo(17)"></div></div><script>
+let current=0;const total=18;
+function updateUI(){document.getElementById('slideInfo').textContent=(current+1)+' / '+total;
+document.getElementById('progressBar').style.width=((current+1)/total*100)+'%';
+document.querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('active',i===current)});
+document.querySelectorAll('.slide').forEach((s,i)=>{s.className='slide slide-mod';
+if(i===current)s.classList.add('active');
+else if(i<current)s.classList.add('exit-left');else s.classList.add('exit-right');
+if(i===0&&current===0)s.className='slide slide-cover active';
+else if(i===0)s.className='slide slide-cover exit-left';
+if(i==total-1&&current===total-1)s.className='slide slide-cover active';
+else if(i==total-1&&current<total-1)s.className='slide slide-cover exit-right';});}
+function goSlide(d){let n=current+d;if(n>=0&&n<total){current=n;updateUI()}}
+function goTo(i){current=i;updateUI()}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' ')goSlide(1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')goSlide(-1)});
+let touchX=0;document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{let dx=touchX-e.changedTouches[0].clientX;if(Math.abs(dx)>50){if(dx>0)goSlide(1);else goSlide(-1)}});
+updateUI();
+</script></body></html>
